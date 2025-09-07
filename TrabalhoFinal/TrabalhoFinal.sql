@@ -1,0 +1,349 @@
+CREATE DATABASE HOTEL_DB
+
+CREATE SCHEMA HOTEL_SCHEMA
+
+CREATE TABLE HOTEL_SCHEMA.QUARTOS (
+	ID_QUARTO INTEGER PRIMARY KEY,
+	TIPO_QUARTO VARCHAR(50) CHECK (TIPO_QUARTO IN ('individual', 'individual duplo', 'casal', 'familia', 'presidencial')), 
+	DESC_QUARTO VARCHAR(100),
+	STATUS_QUARTO VARCHAR(50) CHECK (STATUS_QUARTO IN ('ocupado', 'vago')) DEFAULT 'vago',
+)
+
+CREATE TABLE HOTEL_SCHEMA.HOSPEDES (
+	ID_HOSP INTEGER PRIMARY KEY,
+	NOME_HOSP VARCHAR(50),
+	EMAIL_HOSP VARCHAR(50),
+	TELEFONE_HOSP VARCHAR(50),
+	CPF_HOSP VARCHAR(20),
+	ENDERECO_HOSP VARCHAR(50)
+)
+
+-- Sequencia para automatizar o ID dos hospedes
+CREATE SEQUENCE id_hosp INCREMENT 1 MINVALUE 1 MAXVALUE 100 START 1 CACHE 1; 
+
+ALTER TABLE hotel_schema.hospedes ALTER COLUMN id_hosp SET DEFAULT nextval('id_hosp');
+
+CREATE TABLE HOTEL_SCHEMA.RESERVAS (
+    ID_RESERVA INTEGER PRIMARY KEY,
+    ID_QUARTO INTEGER,
+    ID_HOSP INTEGER,
+    DATA_IN DATE,
+    DATA_OUT DATE,
+    CHECK_IN VARCHAR(20) DEFAULT 'NÃO REALIZADO',
+    CHECK_OUT VARCHAR(20) DEFAULT 'NÃO REALIZADO',
+    TIPO_RESERVA VARCHAR(50) CHECK (TIPO_RESERVA IN ('padrão', 'premium', 'all inclusive')),
+    VALOR_FINAL NUMERIC(10, 2) DEFAULT 0, -- VEM DA FUNÇÃO CALCULAR VALOR FINAL DA RESERVA
+    FOREIGN KEY (ID_QUARTO) REFERENCES HOTEL_SCHEMA.QUARTOS(ID_QUARTO),
+    FOREIGN KEY (ID_HOSP) REFERENCES HOTEL_SCHEMA.HOSPEDES(ID_HOSP),
+	CONSTRAINT chk_data_reserva CHECK (DATA_OUT > DATA_IN)
+)
+
+-- Sequencia para automatizar o ID das reservas
+CREATE SEQUENCE id_reserva INCREMENT 1 MINVALUE 1 MAXVALUE 100 START 1 CACHE 1; 
+
+ALTER TABLE hotel_schema.reservas ALTER COLUMN id_reserva SET DEFAULT nextval('id_reserva');
+
+CREATE TABLE HOTEL_SCHEMA.CARDAPIO (
+	ID_CARDAPIO INTEGER PRIMARY KEY,
+	NOME_CARDAPIO VARCHAR(100),
+	VALOR_CARDAPIO NUMERIC(10, 2),
+	HORARIO_CARDAPIO VARCHAR(50) CHECK (HORARIO_CARDAPIO IN ('cafe da manha', 'almoco', 'lanche da tarde', 'jantar'))
+)
+
+CREATE TABLE HOTEL_SCHEMA.COMANDA (
+	ID_COMANDA INTEGER PRIMARY KEY,
+	ID_RESERVA INTEGER,
+	ID_CARDAPIO INTEGER,
+	VALOR_COMANDA NUMERIC(10, 2),
+	FOREIGN KEY (ID_RESERVA) REFERENCES HOTEL_SCHEMA.RESERVAS (ID_RESERVA),
+	FOREIGN KEY (ID_CARDAPIO) REFERENCES HOTEL_SCHEMA.CARDAPIO(ID_CARDAPIO)
+)
+
+-- INSERTS TABLE CARDAPIO
+-- Café da Manhã
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (1, 'Pão na chapa', 5.00, 'cafe da manha');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (2, 'Café com leite', 3.50, 'cafe da manha');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (9, 'Iogurte com granola', 6.50, 'cafe da manha');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (10, 'Suco de frutas', 4.00, 'cafe da manha');
+
+-- Almoço
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (3, 'Filé de frango com arroz', 20.00, 'almoco');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (4, 'Suco de laranja', 7.00, 'almoco');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (11, 'Lasanha vegetariana', 22.00, 'almoco');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (12, 'Refrigerante', 6.00, 'almoco');
+
+-- Lanche da Tarde
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (5, 'Sanduíche natural', 10.00, 'lanche da tarde');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (6, 'Chá gelado', 5.50, 'lanche da tarde');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (13, 'Bolo de cenoura', 8.00, 'lanche da tarde');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (14, 'Café expresso', 3.00, 'lanche da tarde');
+
+
+-- Jantar
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (7, 'Pizza Margherita', 25.00, 'jantar');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (8, 'Vinho Tinto', 15.00, 'jantar');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (15, 'Sopa de legumes', 18.00, 'jantar');
+INSERT INTO HOTEL_SCHEMA.CARDAPIO (ID_CARDAPIO, NOME_CARDAPIO, VALOR_CARDAPIO, HORARIO_CARDAPIO)
+VALUES (16, 'Água com gás', 3.50, 'jantar');
+
+
+-- INSERTS TABLE QUARTOS
+-- Quartos no 1º Andar
+INSERT INTO HOTEL_SCHEMA.QUARTOS (ID_QUARTO, TIPO_QUARTO, DESC_QUARTO, STATUS_QUARTO, HOSP_QUARTO)
+VALUES (1, 'individual', 'Quarto individual com vista para o jardim', 'vago', 0);
+INSERT INTO HOTEL_SCHEMA.QUARTOS (ID_QUARTO, TIPO_QUARTO, DESC_QUARTO, STATUS_QUARTO, HOSP_QUARTO)
+VALUES (2, 'casal', 'Quarto casal com cama king-size', 'vago', 0);
+
+-- Quartos no 2º Andar
+INSERT INTO HOTEL_SCHEMA.QUARTOS (ID_QUARTO, TIPO_QUARTO, DESC_QUARTO, STATUS_QUARTO, HOSP_QUARTO)
+VALUES (3, 'familia', 'Quarto família com duas camas de casal', 'vago', 0);
+INSERT INTO HOTEL_SCHEMA.QUARTOS (ID_QUARTO, TIPO_QUARTO, DESC_QUARTO, STATUS_QUARTO, HOSP_QUARTO)
+VALUES (4, 'individual duplo', 'Quarto individual duplo com varanda', 'vago', 0);
+
+-- Quartos no 3º Andar
+INSERT INTO HOTEL_SCHEMA.QUARTOS (ID_QUARTO, TIPO_QUARTO, DESC_QUARTO, STATUS_QUARTO, HOSP_QUARTO)
+VALUES (5, 'presidencial', 'Suíte presidencial com jacuzzi e vista panorâmica', 'vago', 0);
+INSERT INTO HOTEL_SCHEMA.QUARTOS (ID_QUARTO, TIPO_QUARTO, DESC_QUARTO, STATUS_QUARTO, HOSP_QUARTO)
+VALUES (6, 'casal', 'Quarto casal com varanda privativa', 'vago', 0);
+
+-- FUNCAO VALOR FINAL DA RESERVA
+CREATE OR REPLACE FUNCTION HOTEL_SCHEMA.calcular_valor_final_reserva(p_id_reserva INTEGER)
+RETURNS NUMERIC(10, 2) AS $$
+DECLARE
+    valor_total NUMERIC(10, 2) := 0;
+    valor_diaria NUMERIC(10, 2);
+    valor_tipo_reserva NUMERIC(10, 2);
+    valor_pedidos NUMERIC(10, 2) := 0;
+    dias_permanencia INTEGER;
+BEGIN
+    -- Determinar o valor da diária do quarto
+    SELECT CASE TIPO_QUARTO
+        WHEN 'individual' THEN 100.00
+        WHEN 'individual duplo' THEN 150.00
+        WHEN 'casal' THEN 200.00
+        WHEN 'familia' THEN 300.00
+        WHEN 'presidencial' THEN 500.00
+    END INTO valor_diaria
+    FROM HOTEL_SCHEMA.QUARTOS q
+    INNER JOIN HOTEL_SCHEMA.RESERVAS r ON r.ID_QUARTO = q.ID_QUARTO
+    WHERE r.ID_RESERVA = p_id_reserva;
+
+    -- Determinar o valor extra do tipo de reserva
+    SELECT CASE TIPO_RESERVA
+        WHEN 'padrão' THEN 0.00
+        WHEN 'premium' THEN 50.00
+        WHEN 'all inclusive' THEN 150.00
+    END INTO valor_tipo_reserva
+    FROM HOTEL_SCHEMA.RESERVAS
+    WHERE ID_RESERVA = p_id_reserva;
+
+    -- Calcular o período de permanência (número de dias)
+    SELECT (DATA_OUT - DATA_IN) INTO dias_permanencia
+    FROM HOTEL_SCHEMA.RESERVAS
+    WHERE ID_RESERVA = p_id_reserva;
+
+    -- Calcular o valor dos pedidos na comanda para a reserva
+    SELECT COALESCE(SUM(VALOR_COMANDA), 0) INTO valor_pedidos
+    FROM HOTEL_SCHEMA.COMANDA
+    WHERE ID_RESERVA = p_id_reserva;
+
+    -- Calcular o valor total da reserva
+    valor_total := (valor_diaria * dias_permanencia) + valor_tipo_reserva + valor_pedidos;
+
+    RETURN valor_total;
+END;
+$$ LANGUAGE plpgsql;
+
+-- FUNCAO QUE ATUALIZA O CAMPO VALOR FINAL CHAMANDO A FUNCAO CALCULAR VALOR FINAL
+CREATE OR REPLACE FUNCTION hotel_schema.atualizar_valor_final_trigger()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Atualiza o campo VALOR_FINAL na tabela RESERVAS
+    UPDATE hotel_schema.reservas
+    SET valor_final = hotel_schema.calcular_valor_final_reserva(NEW.id_reserva)
+    WHERE id_reserva = NEW.id_reserva;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- TRIGGER QUE ATIVA A FUNCAO ATUALIZAR VALOR FINAL
+CREATE TRIGGER trigger_calcular_valor_final
+AFTER UPDATE OF check_out ON hotel_schema.reservas
+FOR EACH ROW
+WHEN (NEW.check_out = 'REALIZADO') -- Verifica se o CHECK_OUT foi atualizado para 'REALIZADO'
+EXECUTE FUNCTION hotel_schema.atualizar_valor_final_trigger();
+
+
+-- CREATE VIEW DE CHECKOUT
+CREATE VIEW HOTEL_SCHEMA.V_CHECKOUT AS
+SELECT 
+    h.NOME_HOSP AS nome_cliente,
+    q.ID_QUARTO AS id_quarto,
+    q.TIPO_QUARTO AS tipo_quarto,
+    r.TIPO_RESERVA AS tipo_reserva,
+    r.DATA_IN AS data_entrada,
+    r.DATA_OUT AS data_saida,
+    r.VALOR_FINAL AS valor_final
+FROM 
+    HOTEL_SCHEMA.HOSPEDES h
+JOIN 
+    HOTEL_SCHEMA.RESERVAS r ON h.ID_HOSP = r.ID_HOSP
+JOIN 
+    HOTEL_SCHEMA.QUARTOS q ON r.ID_QUARTO = q.ID_QUARTO;
+
+-- EXEMPLO DE SELECT DA VIEW DE CHECKOUT
+SELECT * FROM HOTEL_SCHEMA.V_CHECKOUT;
+
+-- CREATE VIEW PARA QUARTOS RESERVADOS
+CREATE VIEW HOTEL_SCHEMA.V_QUARTOS_RESERVADOS AS
+SELECT 
+    ID_QUARTO,
+    TIPO_QUARTO,
+    DESC_QUARTO
+FROM 
+    HOTEL_SCHEMA.QUARTOS
+WHERE 
+    STATUS_QUARTO = 'ocupado';
+	
+-- EXEMPLO DE SELECT DA VIEW QUARTOS RESERVADOS
+SELECT * FROM HOTEL_SCHEMA.V_QUARTOS_RESERVADOS;
+
+-- CREATE VIEW PARA QUARTOS VAGOS
+CREATE VIEW HOTEL_SCHEMA.V_QUARTOS_VAGOS AS
+SELECT 
+    ID_QUARTO,
+    TIPO_QUARTO,
+    DESC_QUARTO
+FROM 
+    HOTEL_SCHEMA.QUARTOS
+WHERE 
+    STATUS_QUARTO = 'vago';
+
+-- EXEMPLO DE SELECT DA VIEW QUARTOS VAGOS
+SELECT * FROM HOTEL_SCHEMA.V_QUARTOS_VAGOS;
+
+-- CREATE VIEW PARA RESERVAS DE CHECK IN NAO REALIZADO
+CREATE VIEW HOTEL_SCHEMA.V_RESERVAS_CHECKIN_NAO_REALIZADO AS
+SELECT 
+    r.ID_RESERVA,
+    r.ID_QUARTO,
+    h.NOME_HOSP AS nome_hospede,
+    r.DATA_IN AS data_check_in,
+    r.DATA_OUT AS data_check_out
+FROM 
+    HOTEL_SCHEMA.RESERVAS r
+JOIN 
+    HOTEL_SCHEMA.HOSPEDES h ON r.ID_HOSP = h.ID_HOSP
+WHERE 
+    r.CHECK_IN = 'NÃO REALIZADO';
+
+-- CREATE VIEW PARA RESERVAS DE CHECK IN REALIZADO
+CREATE VIEW HOTEL_SCHEMA.V_RESERVAS_CHECKIN_REALIZADO AS
+SELECT 
+    r.ID_RESERVA,
+    r.ID_QUARTO,
+    h.NOME_HOSP AS nome_hospede,
+    r.DATA_IN AS data_check_in,
+    r.DATA_OUT AS data_check_out
+FROM 
+    HOTEL_SCHEMA.RESERVAS r
+JOIN 
+    HOTEL_SCHEMA.HOSPEDES h ON r.ID_HOSP = h.ID_HOSP
+WHERE 
+    r.CHECK_IN = 'REALIZADO' AND r.CHECK_OUT = 'NÃO REALIZADO';
+
+-- CREATE VIEW PARA RESERVAS DE CHECK IN E CHECK OUT REALIZADOS
+CREATE VIEW HOTEL_SCHEMA.V_RESERVAS_CHECKIN_E_CHECKOUT_REALIZADOS AS
+SELECT 
+    r.ID_RESERVA,
+    r.ID_QUARTO,
+    h.NOME_HOSP AS nome_hospede,
+    r.DATA_IN AS data_check_in,
+    r.DATA_OUT AS data_check_out
+FROM 
+    HOTEL_SCHEMA.RESERVAS r
+JOIN 
+    HOTEL_SCHEMA.HOSPEDES h ON r.ID_HOSP = h.ID_HOSP
+WHERE 
+    r.CHECK_IN = 'REALIZADO' AND r.CHECK_OUT = 'REALIZADO';
+	
+-- Consultar reservas com check-in não realizado
+SELECT * FROM HOTEL_SCHEMA.V_RESERVAS_CHECKIN_NAO_REALIZADO;
+
+-- Consultar reservas com check-in realizado
+SELECT * FROM HOTEL_SCHEMA.V_RESERVAS_CHECKIN_REALIZADO;
+
+-- Consultar reservas com check-in e check-out realizados
+SELECT * FROM HOTEL_SCHEMA.V_RESERVAS_CHECKIN_E_CHECKOUT_REALIZADOS;
+
+-- Função para definir o status do quarto como 'ocupado' no momento da criação da reserva
+CREATE OR REPLACE FUNCTION HOTEL_SCHEMA.func_ocupar_quarto()
+RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE HOTEL_SCHEMA.QUARTOS
+    SET STATUS_QUARTO = 'ocupado'
+    WHERE ID_QUARTO = NEW.ID_QUARTO;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Trigger para chamar a função func_ocupar_quarto após uma inserção em RESERVAS
+CREATE TRIGGER trigger_ocupar_quarto
+AFTER INSERT ON HOTEL_SCHEMA.RESERVAS
+FOR EACH ROW
+EXECUTE FUNCTION HOTEL_SCHEMA.func_ocupar_quarto();
+
+-- Função para definir o status do quarto como 'vago' no momento do check-out
+CREATE OR REPLACE FUNCTION HOTEL_SCHEMA.func_desocupar_quarto()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.CHECK_OUT = 'REALIZADO' THEN
+        UPDATE HOTEL_SCHEMA.QUARTOS
+        SET STATUS_QUARTO = 'vago'
+        WHERE ID_QUARTO = NEW.ID_QUARTO;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Trigger para chamar a função func_desocupar_quarto após atualização de CHECK_OUT em RESERVAS
+CREATE TRIGGER trigger_desocupar_quarto
+AFTER UPDATE OF CHECK_OUT ON HOTEL_SCHEMA.RESERVAS
+FOR EACH ROW
+EXECUTE FUNCTION HOTEL_SCHEMA.func_desocupar_quarto();
+
+--Criando o papel administrador
+CREATE ROLE administrador NOINHERIT;
+
+-- Conceder todos os privilégios no schema e ao schema
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA HOTEL_SCHEMA TO administrador;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA HOTEL_SCHEMA TO administrador;
+GRANT USAGE ON SCHEMA HOTEL_SCHEMA TO administrador;
+
+--Criando o papel funcionario 
+CREATE ROLE funcionario NOINHERIT;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO funcionario;
+GRANT EXECUTE ON FUNCTION nome_da_funcao() TO funcionario; --terá acesso as funções básicas (inserir/alterar reservas etc)
+
+--Atribuindo os papeis criando os usuarios 
+CREATE USER admin_usuario WITH PASSWORD 'sua_senha';
+GRANT administrador TO admin_usuario;
+CREATE USER funcionario_usuario WITH PASSWORD 'senha_funcionario';
+GRANT funcionario TO funcionario_usuario;
+

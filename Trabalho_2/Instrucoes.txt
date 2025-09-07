@@ -1,0 +1,5 @@
+Tendo como base de dados a base de dados utilizada em sala de aula, crie as seguintes subqueries:
+1. Listar as compras dos clientes que moram no estado de São Paulo
+2. Listar os produtos que são mais consumidos X
+3. Listar todos os produtos que foram comprados X
+4. Listar a média do preço total do pedido.
